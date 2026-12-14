@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{short title}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/explain.css">
+</head>
+<body>
+<header class="top">
+  <!-- chip class: none = neutral, "bad" = open problem, "ok" = done or released -->
+  <h1><span class="chip">{{kind, or kind plus state: "system · live"}}</span>{{title}}</h1>
+  <p class="lede">{{the whole point in one plain sentence}}</p>
+  <p class="meta">{{app}} · {{area}} · <a href="{{url}}">{{source: "api PR #56"}}</a> · ← → move the chapter you are reading</p>
+  <button type="button" id="code-toggle" class="code-toggle" data-type="code"><span>Hide code</span></button>
+</header>
+
+<!-- Templates for mocks and drawings go here, before the book: <template id="mock-shared">,
+     one per screen, one per reused drawing. Any chapter can use any of them. See
+     layouts/walkthrough.html for how screen templates work. -->
+
+<div class="book">
+<!-- The sidebar: the script lists the Overview and every chapter, and marks the one being read. -->
+<nav id="toc" class="toc"></nav>
+<div class="chapters">
+
+<!-- Overview: the brief at a glance. Headings come from the page's kind (kinds.md). -->
+<section class="prose" id="overview">
+  <dl class="brief">
+    <dt>{{heading}}</dt><dd>{{one or two plain sentences}}</dd>
+    <dt>{{heading}}</dt><dd>{{one or two plain sentences}}</dd>
+  </dl>
+</section>
+
+<!-- One .chapter per part of the explanation. The id is the chapter's name in links:
+     <a data-goto="{{chapter-id}}"> scrolls to it, and <a data-goto="{{chapter-id}}/{{key}}">
+     also opens the view whose map part (data-id) or step (id) is {{key}}. The script numbers
+     the chapters. -->
+<section class="chapter" id="{{chapter-id}}">
+  <h2 class="chapter-title">{{chapter title}}</h2>
+  <div class="prose">
+    <p>{{what this chapter shows and why the reader needs it, two or three sentences}}</p>
+  </div>
+  <nav class="strip"></nav>
+
+  <!-- The chapter's body: everything between the Overview and the footer of
+       layouts/walkthrough.html, layouts/comparison.html or layouts/map.html (the steps;
+       .compare and .criteria; or the .step.map and its extra steps). The strip above serves
+       it. A chapter of one frame holds a single .step, as here, and the script hides the strip. -->
+  <section class="step" id="{{step-id, only when a link opens it}}" data-title="{{short step title}}">
+    <figure class="stage">
+      <div class="screen">
+        <!-- Any frame from frames.html. -->
+        <div class="frame diff">
+          <pre class="diff" data-type="file" data-label="{{file name}}">  {{unchanged line}}
+- {{removed line}}
++ {{added line}}</pre>
+        </div>
+      </div>
+      <figcaption>{{what this frame shows, one sentence}}</figcaption>
+    </figure>
+    <aside>
+      <h2>{{heading}}</h2>
+      <p>{{one or two plain sentences}}</p>
+      <div class="detail">
+        <h2>{{heading}}</h2>
+        <pre data-type="file" data-label="{{file name}}">{{path/to/file.go:42
+one line on what is there}}</pre>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Prose after the body (optional): what it leads to, with a link to the next chapter. -->
+  <div class="prose">
+    <p>{{one or two sentences}} <a data-goto="{{other-chapter-id}}">{{link text}}</a>.</p>
+  </div>
+
+  <!-- Closes every chapter: two or three plain facts the reader should keep. -->
+  <div class="remember">
+    <h3>What to remember</h3>
+    <ul>
+      <li>{{one fact, one sentence}}</li>
+      <li>{{one fact, one sentence}}</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+</div>
+
+<!-- A page with no mocks says "Diagrams are drawn from {{source files}} at commit {{short sha}}, with invented data." -->
+<footer>
+  Screens are mocks rebuilt from {{source files}} at commit {{short sha}}, with invented data. They are not screenshots.
+  Generated {{YYYY-MM-DD}} from {{sources}}.
+</footer>
+
+<script src="../assets/explain.js"></script>
+</body>
+</html>

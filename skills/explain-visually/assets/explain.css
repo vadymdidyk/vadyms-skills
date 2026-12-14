@@ -1,0 +1,372 @@
+/* explain-visually: shared styles for every layout. new-page.mjs inlines this file into the page. */
+/* Palette. Dark is the default; the theme button in the header sets data-theme="light".
+   Each hue has one meaning everywhere on the page:
+     accent (blue)  an action, code      bad (red)     wrong          ok (green)   right
+     look (amber)   state, time, guards  teal          data, what you see
+     violet         a cause, a request   pink          clients, reach orange       running parts, code details */
+:root {
+  --bg: #141414; --surface: #1d1d1d; --text: #ebe9e3; --muted: #9a978e; --rule: #34322e; --chrome: #2a2a2a;
+  --accent: #7aa7ff; --accent-bg: #18233d; --bad: #f08a80; --bad-bg: #2d1a18; --ok: #7fd49a; --ok-bg: #16281c;
+  --look: #e0a94a; --look-bg: #2c2414; --teal: #4fd1c5; --teal-bg: #12292a; --violet: #b79cff; --violet-bg: #241d38;
+  --pink: #f38ac0; --pink-bg: #32182a; --orange: #f2a25c; --orange-bg: #33210f;
+  --const: var(--violet); --on-colour: #141414;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #fbfaf7; --surface: #fff; --text: #1a1a1a; --muted: #6b6b6b; --rule: #e4e1d8; --chrome: #ecebe6;
+  --accent: #2563eb; --accent-bg: #e3ecfd; --bad: #a32020; --bad-bg: #fbe9e7; --ok: #1d6b3a; --ok-bg: #e6f4ea;
+  --look: #9a5b00; --look-bg: #fbf0d9; --teal: #0f766e; --teal-bg: #def3f1; --violet: #7c3aed; --violet-bg: #efe9fd;
+  --pink: #be185d; --pink-bg: #fce7f3; --orange: #c2410c; --orange-bg: #ffedd5;
+  --on-colour: #fff;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--sans); }
+a { color: var(--accent); }
+
+/* Page header */
+.top { padding: 16px 20px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: start; }
+.top h1 { font-size: 1.3rem; margin: 0; }
+.top .lede { margin: 0; max-width: 75ch; }
+.top .meta { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.top > * { grid-column: 1; }
+/* Header buttons. "Hide code" is filled while the code shows and outlined once it is hidden;
+   the script adds the theme button beside it. */
+.top .top-actions { grid-column: 2; grid-row: 1 / span 3; display: flex; gap: 8px; align-items: center; }
+.top .code-toggle, .top .theme-toggle {
+  grid-column: 2; grid-row: 1 / span 3; display: inline-flex; align-items: center; white-space: nowrap; cursor: pointer;
+  padding: 8px 16px; border: 2px solid var(--accent); border-radius: 8px; background: var(--accent); color: var(--on-colour);
+  font: 600 0.95rem var(--sans);
+}
+.top .code-toggle[aria-pressed="false"] { background: transparent; color: var(--accent); }
+.top .theme-toggle { border-color: var(--rule); background: transparent; color: var(--muted); font-weight: 500; padding: 8px 12px; }
+.top .code-toggle:hover, .top .theme-toggle:hover { filter: brightness(1.15); }
+.top .top-actions .ic { color: inherit; }
+.chip {
+  display: inline-block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 2px 8px; border-radius: 999px; margin-right: 6px; vertical-align: 2px;
+  color: var(--muted); background: var(--chrome);
+}
+@media (max-width: 700px) {
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .top .top-actions, .top .code-toggle { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
+  .top .top-actions .code-toggle { margin-top: 0; }
+}
+.chip.bad { color: var(--bad); background: var(--bad-bg); }
+.chip.ok { color: var(--ok); background: var(--ok-bg); }
+
+/* Code details show by default; the "Hide code" button hides them */
+body.hide-code .detail { display: none; }
+
+/* Step strip */
+nav { display: flex; gap: 6px; padding: 12px 20px; flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
+nav[hidden] { display: none; }
+nav button {
+  font: inherit; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--rule); background: var(--surface); color: var(--text);
+}
+nav button[aria-current="step"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+nav button[data-mark]::after { content: " ●"; }
+nav button[data-mark="bad"]::after { color: var(--bad); }
+nav button[data-mark="ok"]::after { color: var(--ok); }
+
+/* Step: stage (frame + caption) beside the panel */
+.step { display: none; grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 400px); gap: 24px; padding: 20px; }
+.step.active { display: grid; }
+.step.overview { grid-template-columns: minmax(0, 760px); }
+@media (max-width: 900px) { .step { grid-template-columns: minmax(0, 1fr); } }
+/* The panel stays in view while the frame scrolls past; a panel taller than the window scrolls inside itself. */
+@media (min-width: 901px) {
+  aside { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); overflow-y: auto; }
+}
+.stage { margin: 0; min-width: 0; }
+.stage figcaption { margin-top: 8px; color: var(--muted); max-width: 75ch; }
+/* A frame wider than the page scrolls inside its screen; the page itself never scrolls sideways. */
+.screen { width: fit-content; max-width: 100%; border: 1px solid var(--rule); border-radius: 8px; overflow: auto hidden; background: var(--surface); }
+/* The url bar stays put while a wide mock scrolls sideways under it. */
+.urlbar {
+  position: sticky; left: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 6px 10px;
+  background: var(--chrome); border-bottom: 1px solid var(--rule); font: 12px/1.4 var(--mono); color: var(--muted);
+}
+.urlbar::before { content: "● ● ●"; font: 10px var(--sans); letter-spacing: 2px; color: var(--muted); opacity: 0.55; }
+.urlbar span { flex: 1; background: var(--surface); border-radius: 4px; padding: 3px 8px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame { position: relative; display: block; width: fit-content; }
+
+/* Screen mock: the script clones the <template> named by data-screen into a shadow root,
+   so the mock's own CSS and the page's CSS cannot touch each other. */
+.mock-host { display: block; isolation: isolate; }
+
+/* Drawn frames (everything that is not a screen mock) fill the stage. In a narrow window
+   they keep a readable width and scroll inside their screen. */
+.screen:has(> .frame:not(.mock)) { width: 100%; }
+.frame.timeline, .frame.lanes, .frame.rows, .frame.diagram, .frame.diff { width: 100%; min-width: 620px; padding: 28px; }
+
+/* Icons: the script puts one in front of anything with data-type */
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: 0.35em; flex: none;
+      fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pre-label {
+  display: flex; align-items: center; margin-top: 8px; padding: 3px 10px; border: 1px solid var(--rule); border-bottom: 0;
+  border-radius: 6px 6px 0 0; background: var(--t-bg, var(--chrome)); color: var(--t, var(--muted)); font-size: 0.78rem; font-weight: 600;
+}
+.pre-label + pre { border-radius: 0 0 6px 6px; }
+
+/* Type colours: the script sorts every data-type into a group and sets data-group, so the
+   same kind of thing has the same colour in a diagram, a lane and a code label. */
+[data-group="data"]   { --t: var(--teal);   --t-bg: var(--teal-bg); }
+[data-group="net"]    { --t: var(--violet); --t-bg: var(--violet-bg); }
+[data-group="code"]   { --t: var(--accent); --t-bg: var(--accent-bg); }
+[data-group="run"]    { --t: var(--orange); --t-bg: var(--orange-bg); }
+[data-group="client"] { --t: var(--pink);   --t-bg: var(--pink-bg); }
+[data-group="guard"]  { --t: var(--look);   --t-bg: var(--look-bg); }
+[data-group="risk"]   { --t: var(--bad);    --t-bg: var(--bad-bg); }
+[data-group] > .ic { color: var(--t); }
+.node[data-group], .actor[data-group] { background: var(--t-bg); border-color: color-mix(in srgb, var(--t) 45%, var(--rule)); }
+
+/* Diagram frame: nodes in a grid, arrows drawn by the script. Set the column count with
+   style="--cols: 3" on the frame. Add class "states" for a lifecycle (pill-shaped nodes). */
+.frame.diagram { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 56px clamp(48px, 10%, 112px); align-items: center; }
+.node {
+  position: relative; z-index: 1; padding: 10px 12px; border: 2px solid var(--rule); border-radius: 8px;
+  background: var(--surface); font-size: 0.9rem; font-weight: 600; text-align: center;
+}
+.node small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+.frame.diagram.states .node { border-radius: 999px; }
+.frame.diagram[data-lit] .node:not(.lit):not(.bad):not(.near) { opacity: 0.45; }
+.node.lit { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+/* Map layout: every part is a button. The selected part stands out; its neighbours stay clear. */
+.step.map .node { cursor: pointer; }
+.step.map .node:hover { border-color: var(--accent); }
+.node.sel { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent); }
+aside[hidden] { display: none; }
+aside a[data-part] { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline dotted; }
+.node.bad { border-color: var(--bad); background: var(--bad-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 20%, transparent); }
+.node.ok { border-color: var(--ok); background: var(--ok-bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
+.frame.diagram[data-lit] .node.ok { opacity: 1; }
+.edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.edges line { stroke: var(--muted); stroke-width: 2; }
+.edges polygon { fill: var(--muted); }
+.edges text { font: 12px var(--sans); fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.edges text.side { text-anchor: start; }
+.edges .lit line { stroke: var(--accent); }
+.edges .lit polygon { fill: var(--accent); }
+.edges .lit text { fill: var(--accent); font-weight: 600; }
+.frame.diagram[data-lit] .edges g:not(.lit) { opacity: 0.35; }
+
+/* Lanes frame: who talks to whom, top to bottom. The script sets the columns. */
+.frame.lanes { display: grid; grid-template-columns: repeat(var(--actors, 3), minmax(0, 1fr)); row-gap: 16px; }
+.actor {
+  grid-row: 1; justify-self: center; z-index: 1; margin-bottom: 8px; padding: 6px 12px; border: 2px solid var(--rule);
+  border-radius: 8px; background: var(--surface); font-size: 0.9rem; font-weight: 600; text-align: center;
+}
+.lifeline { justify-self: center; width: 0; border-left: 2px dashed var(--rule); }
+.msg {
+  grid-column: 1 / -1; position: relative; z-index: 1; margin: 0; padding-bottom: 3px;
+  border-bottom: 2px solid currentColor; font-size: 0.82rem; text-align: center;
+}
+.msg .label { padding: 0 6px; background: var(--surface); }
+.msg::after { content: ""; position: absolute; bottom: -6px; border: 5px solid transparent; }
+.msg.ltr::after { right: -1px; border-left-color: currentColor; border-right-width: 0; }
+.msg.rtl::after { left: -1px; border-right-color: currentColor; border-left-width: 0; }
+.msg.reply { border-bottom-style: dashed; }
+.msg.note { justify-self: center; padding: 4px 4px; border: 1px solid var(--rule); border-radius: 6px; background: var(--chrome); }
+.msg.note::after { content: none; }
+.msg.note .label { background: none; }
+.msg.later { opacity: 0.3; }
+.msg.now { color: var(--accent); font-weight: 600; }
+.msg.bad { color: var(--bad); font-weight: 600; }
+.msg.ok { color: var(--ok); font-weight: 600; }
+/* Replay: the script puts one at the start of every lanes frame's caption; it plays the
+   messages in order. In the caption it never covers the drawing, and stays in view when a
+   wide frame scrolls sideways. */
+.replay {
+  margin-right: 8px; cursor: pointer; padding: 2px 12px; vertical-align: 1px;
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--accent); font: 600 0.82rem var(--sans);
+}
+.replay:hover { border-color: var(--accent); }
+
+/* Motion: a dot the script moves along a state change or a timeline, then removes. */
+.motion-dot {
+  position: absolute; left: 0; top: 0; z-index: 3; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none;
+  border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Rows frame: table data. tr.add = row added, tr.del = row removed, tr.look = the row the
+   step is about; a changed cell holds <del>old</del> <ins>new</ins>. */
+.frame.rows { display: grid; gap: 24px; }
+.frame.rows table { width: 100%; border-collapse: collapse; font: 12.5px/1.4 var(--mono); }
+.frame.rows caption { padding-bottom: 6px; font: 600 0.88rem var(--sans); text-align: left; }
+.frame.rows th, .frame.rows td { padding: 5px 9px; border: 1px solid var(--rule); text-align: left; }
+.frame.rows th { background: var(--chrome); font-weight: 600; }
+.frame.rows tr.add td { background: var(--ok-bg); }
+.frame.rows tr.del td { background: var(--bad-bg); color: var(--muted); text-decoration: line-through; }
+.frame.rows tr.look td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.frame.rows td del { color: var(--muted); }
+.frame.rows td ins { padding: 0 3px; background: var(--look-bg); color: var(--look); font-weight: 700; text-decoration: none; }
+
+/* Code diff frame: <pre class="diff">, "+" lines added, "-" lines removed */
+.frame.diff pre { border: 0; padding: 0; font-size: 13px; }
+/* One diff frame may hold several files: a label and a <pre> for each. */
+.frame.diff .pre-label { margin-top: 20px; }
+.frame.diff .pre-label:first-child { margin-top: 0; }
+.frame.diff .pre-label + pre { padding-top: 10px; }
+pre.diff .add, pre.diff .del { display: inline-block; min-width: 100%; }
+pre.diff .add { background: var(--ok-bg); color: var(--ok); }
+pre.diff .del { background: var(--bad-bg); color: var(--bad); }
+
+/* Timeline frame: time or state moves and the screen does not */
+.frame.timeline { padding: 36px 32px 20px; }
+.tl { list-style: none; margin: 0; padding: 0; display: flex; position: relative; }
+.tl::before { content: ""; position: absolute; left: 7px; right: 7px; top: 7px; height: 2px; background: var(--rule); }
+.tl li { flex: 1; position: relative; padding: 26px 12px 0 0; font-size: 13px; line-height: 1.35; }
+.tl li::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--muted);
+}
+.tl li.done::before { background: var(--muted); }
+.tl li.now::before { background: var(--accent); border-color: var(--accent); }
+.tl li.now { color: var(--accent); font-weight: 600; }
+.tl li.bad::before { background: var(--bad); border-color: var(--bad); }
+.tl li.bad { color: var(--bad); font-weight: 600; }
+.tl time { display: block; font: 12px var(--mono); color: var(--muted); }
+.tl small { display: block; font-weight: 400; color: var(--muted); }
+.tl .range { position: absolute; top: 5px; height: 6px; background: color-mix(in srgb, var(--ok) 35%, transparent); border-radius: 3px; }
+
+/* Callouts: the script places each one over the element its data-for selector names.
+   Default = the thing that is wrong, .click = the thing to act on, .new = a part that is new,
+   .look = a thing to notice that is neither wrong nor new. */
+.callout, .n { --c: var(--bad); }
+.callout.click, .n.click { --c: var(--accent); }
+.callout.new, .n.new, .callout.ok, .n.ok { --c: var(--ok); }
+.callout.look, .n.look { --c: var(--look); }
+.callout { position: absolute; z-index: 2; border: 2px solid var(--c); border-radius: 4px; pointer-events: none; transition: box-shadow 0.12s; }
+.callout::before {
+  content: attr(data-n); position: absolute; top: -12px; left: -12px;
+  width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: var(--on-colour);
+  font: 700 12px/22px var(--sans); text-align: center;
+}
+.callout.new { border-style: dashed; }
+/* Set by the script when the box touches the frame's left or top edge: the badge moves inside. */
+.callout.edge-left::before { left: 2px; }
+.callout.edge-top::before { top: 2px; }
+.callout.lost { left: 4px; top: 4px; width: 120px; height: 28px; border-style: dotted; }
+.callout.lost::after { content: "no target"; position: absolute; left: 16px; top: 3px; font: 12px var(--mono); color: var(--bad); }
+/* The same badge inline in panel text: <i class="n">1</i>, <i class="n click">1</i>, <i class="n new">1</i> */
+.n {
+  display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: 1px;
+  background: var(--c); color: var(--on-colour); font: 700 11px/18px var(--sans); font-style: normal; text-align: center;
+}
+/* Hovering a panel line that carries a badge: the script draws a wire from the badge to its
+   callout in the frame, and the callout lights up. */
+.ref { cursor: default; border-radius: 4px; }
+.ref:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.callout.hot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 35%, transparent); }
+.wire { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; }
+.wire line { stroke-width: 2; stroke-linecap: round; }
+
+/* Panel */
+aside { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px 18px 18px; }
+/* Headings are coloured by what they hold. The script reads the heading's text and sets
+   data-tone; a heading it does not know stays blue. */
+aside h2, .brief dt {
+  font-size: 0.95rem; font-weight: 700; color: var(--tone, var(--accent)); margin: 22px 0 8px;
+  padding: 0 0 5px 10px; border-bottom: 1px solid color-mix(in srgb, var(--tone, var(--accent)) 35%, var(--rule)); position: relative;
+}
+aside h2::before, .brief dt::before {
+  content: ""; position: absolute; left: 0; top: 0.2em; bottom: calc(5px + 0.2em); width: 4px; border-radius: 2px; background: var(--tone, var(--accent));
+}
+[data-tone="see"]   { --tone: var(--teal); }
+[data-tone="bad"]   { --tone: var(--bad); }
+[data-tone="ok"]    { --tone: var(--ok); }
+[data-tone="state"] { --tone: var(--look); }
+[data-tone="cause"] { --tone: var(--violet); }
+[data-tone="code"]  { --tone: var(--orange); }
+[data-tone="reach"] { --tone: var(--pink); }
+aside > :first-child, aside > :first-child > h2:first-child, .brief dt:first-child { margin-top: 0; }
+aside p, aside ol, aside ul { margin: 0; }
+aside ol, aside ul { padding-left: 20px; }
+.brief { margin: 0; }
+.brief dd, .brief p { margin: 0; }
+.path { color: var(--muted); }
+.path b { color: var(--text); font-weight: 600; }
+.path span { margin: 0 6px; }
+.actual { background: var(--bad-bg); border-left: 3px solid var(--bad); padding: 6px 10px; }
+.expected { background: var(--ok-bg); border-left: 3px solid var(--ok); padding: 6px 10px; }
+pre { background: var(--surface); border: 1px solid var(--rule); padding: 8px 10px; font: 12px/1.4 var(--mono); overflow: auto; margin: 0; }
+/* In the narrow panel a long line wraps, so its end (often the status code) is never hidden. */
+aside pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* pre blocks are coloured by the script: write them as plain text */
+pre .f { color: var(--accent); }
+pre .m { font-weight: 700; }
+pre .ok { color: var(--ok); font-weight: 700; }
+pre .bad { color: var(--bad); font-weight: 700; }
+pre .c { color: var(--const); }
+pre .t, pre .key { color: var(--muted); }
+/* State as a diff: <del> the previous value, <ins> the value now.
+   <ins> alone = it changed; class "bad" = it changed and that is the problem; "ok" = it is right again. */
+.state { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 0.9rem; }
+.state dt { color: var(--muted); }
+.state dd { margin: 0; }
+.state del { color: var(--muted); }
+.state ins { text-decoration: none; color: var(--look); font-weight: 700; background: var(--look-bg); padding: 0 3px; }
+.state ins.bad { color: var(--bad); background: var(--bad-bg); }
+.state ins.ok { color: var(--ok); background: var(--ok-bg); }
+
+/* Comparison layout: the steps inside .compare are columns. The "Side by side" view shows
+   them together with the criteria table; every other view shows one step at full size. */
+.col-title { grid-column: 1 / -1; margin: 0; font-size: 1.1rem; }
+.criteria { display: none; padding: 0 20px 24px; }
+.side-by-side .criteria { display: block; }
+.side-by-side .compare { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 20px; padding: 20px; }
+.side-by-side .compare > .step { display: flex; flex-direction: column; gap: 12px; padding: 0; }
+.side-by-side .compare .stage { cursor: zoom-in; }
+.side-by-side .compare aside { position: static; max-height: none; align-self: stretch; }
+@media (max-width: 900px) { .side-by-side .compare { grid-template-columns: minmax(0, 1fr); } }
+.criteria h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.criteria table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.criteria th, .criteria td { padding: 8px 12px; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.criteria thead th { background: var(--chrome); }
+.criteria tbody th { width: 22%; font-weight: 600; color: var(--muted); }
+/* The script marks a row whose cells differ; rows that are the same on every side fade. */
+.criteria tr.differs th { color: var(--text); box-shadow: inset 4px 0 0 var(--look); }
+.criteria tr:not(.differs) td { color: var(--muted); }
+.criteria td.good { background: var(--ok-bg); }
+.criteria td.bad { background: var(--bad-bg); }
+.verdict { margin: 12px 0 0; }
+.verdict b { color: var(--look); }
+footer { padding: 12px 20px 40px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+
+/* Composite layout: one long page of chapters. A chapter holds prose and one layout (or a
+   single step) with its own strip. The chapter list (#toc) is a sidebar that stays in view
+   while the chapters scroll, and the script marks the chapter being read. Below 900px the
+   list sits above the chapters. */
+.book { display: grid; grid-template-columns: 230px minmax(0, 1fr); margin-top: 16px; border-top: 1px solid var(--rule); }
+.toc {
+  position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+  flex-direction: column; flex-wrap: nowrap; gap: 2px; padding: 16px 12px; border-bottom: 0; border-right: 1px solid var(--rule);
+}
+.toc a { display: flex; gap: 10px; align-items: baseline; padding: 6px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--text); background: var(--surface); }
+.toc a[aria-current] { color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+.toc .num, .chapter-title .num {
+  display: inline-block; min-width: 1.6em; padding: 0 6px; border-radius: 6px; text-align: center;
+  background: var(--accent-bg); color: var(--accent); font-weight: 700; font-size: 0.85em;
+}
+.toc a[aria-current] .num { background: var(--accent); color: var(--on-colour); }
+@media (max-width: 900px) {
+  .book { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
+}
+.prose { max-width: calc(75ch + 40px); padding: 4px 20px 12px; }
+.prose#overview { padding-top: 20px; }
+.prose > h2 { margin: 12px 0 8px; font-size: 1.1rem; }
+.prose p, .prose ul, .prose ol { margin: 0 0 10px; }
+.prose .brief { max-width: 760px; }
+.chapter { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.chapter-title { display: flex; gap: 12px; align-items: baseline; margin: 0; padding: 0 20px 8px; font-size: 1.35rem; }
+.chapter .strip { border-top: 1px solid var(--rule); }
+/* What to remember: two or three lines that close a chapter. */
+.remember { max-width: calc(75ch + 40px); margin: 8px 20px 0; padding: 12px 16px; border-left: 4px solid var(--look); border-radius: 0 8px 8px 0; background: var(--look-bg); }
+.remember h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--look); }
+.remember ul { margin: 0; padding-left: 20px; }

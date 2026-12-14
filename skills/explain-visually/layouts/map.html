@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{short title}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/explain.css">
+</head>
+<body>
+<header class="top">
+  <!-- chip class: none = neutral, "bad" = open problem, "ok" = done or released -->
+  <h1><span class="chip">{{kind, or kind plus state: "system · live"}}</span>{{title}}</h1>
+  <p class="lede">{{what the system is for, in one plain sentence}}</p>
+  <p class="meta">{{area}} · <a href="{{url}}">{{source: "api PR #56"}}</a> · click a part, or use ← → to walk through them</p>
+  <button type="button" id="code-toggle" class="code-toggle" data-type="code"><span>Hide code</span></button>
+</header>
+
+<!-- The script fills the strip: Overview, the whole map, one numbered view per part, then any extra step. -->
+<nav id="strip"></nav>
+
+<!-- Overview: the brief at a glance. Headings come from the kind (kinds.md). -->
+<section class="step overview" data-title="Overview">
+  <dl class="brief">
+    <dt>{{heading}}</dt><dd>{{one or two plain sentences}}</dd>
+    <dt>{{heading}}</dt><dd>{{one or two plain sentences}}</dd>
+  </dl>
+</section>
+
+<!-- The map: one diagram, one panel per part. The panels' order is the order the reader
+     walks the parts in, so follow the main path through the system. -->
+<section class="step map" data-title="Map">
+  <figure class="stage">
+    <div class="screen">
+      <!-- A topology frame (see frames.html): --cols sets the grid, data-to draws the arrows,
+           data-type gives each part its icon and colour. Eight parts at most. -->
+      <div class="frame diagram" style="--cols: {{4}}">
+        <div class="node" data-id="{{id}}" data-type="{{clock}}" data-to="{{next-id: three words}}">{{Part name}}<small>{{what kind of thing it is}}</small></div>
+        <div class="node" data-id="{{next-id}}" data-type="{{job}}" data-to="{{other-id: three words}}">{{Part name}}</div>
+        <div class="node" data-id="{{other-id}}" data-type="{{db}}" data-col="2" data-row="2">{{Part name}}</div>
+      </div>
+    </div>
+    <figcaption>{{what the map shows, one sentence}}</figcaption>
+  </figure>
+
+  <!-- The whole map: data-part="all". Shown first; nothing is selected. -->
+  <aside data-part="all" data-title="{{Whole map}}">
+    <h2>{{heading}}</h2>
+    <p>{{one or two plain sentences}}</p>
+    <h2>{{heading}}</h2>
+    <!-- A part's name in a panel is a link to that part. -->
+    <ol>
+      <li><a data-part="{{id}}">{{Part name}}</a> {{does this}}.</li>
+      <li><a data-part="{{next-id}}">{{Part name}}</a> {{does that}}.</li>
+    </ol>
+  </aside>
+
+  <!-- One panel per part: data-part is the node's data-id, data-title its name on the strip. -->
+  <aside data-part="{{id}}" data-title="{{Part name}}">
+    <h2>{{heading}}</h2>
+    <p>{{one or two plain sentences}}</p>
+    <h2>{{heading}}</h2>
+    <p><a data-part="{{next-id}}">{{Part name}}</a>: {{why it needs it}}.</p>
+    <div class="detail">
+      <h2>{{heading}}</h2>
+      <pre data-type="file" data-label="{{file name}}">{{path/to/file.go:42
+one line on what is there}}</pre>
+    </div>
+  </aside>
+</section>
+
+<!-- Extra steps (optional): a view of its own after the parts, for what the map cannot show.
+     Typical: a lanes frame for the main flow, a timeline for a schedule, rows for the data.
+     Copy frames from frames.html. -->
+<section class="step" data-title="{{short title}}">
+  <figure class="stage">
+    <div class="screen">
+      <div class="frame lanes">
+        <div class="actor" data-id="{{a}}" data-type="{{job}}">{{Actor}}</div>
+        <div class="actor" data-id="{{b}}" data-type="{{db}}">{{Actor}}</div>
+        <p class="msg" data-from="{{a}}" data-to="{{b}}">{{six words at most}}</p>
+        <p class="msg reply" data-from="{{b}}" data-to="{{a}}">{{the answer}}</p>
+      </div>
+    </div>
+    <figcaption>{{what this frame shows, one sentence}}</figcaption>
+  </figure>
+  <aside>
+    <h2>{{heading}}</h2>
+    <p>{{one or two plain sentences}}</p>
+  </aside>
+</section>
+
+<footer>
+  Diagrams are drawn from {{source files}} at commit {{short sha}}, with invented data.
+  Generated {{YYYY-MM-DD}} from {{sources}}.
+</footer>
+
+<script src="../assets/explain.js"></script>
+</body>
+</html>

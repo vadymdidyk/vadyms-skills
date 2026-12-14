@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{short title}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/explain.css">
+</head>
+<body>
+<header class="top">
+  <!-- chip class: none = neutral, "bad" = open problem, "ok" = fixed or released -->
+  <h1><span class="chip">{{kind, or kind plus state: "bug · open"}}</span>{{title}}</h1>
+  <p class="lede">{{the whole point in one plain sentence}}</p>
+  <p class="meta">{{app}} · {{screen or area}} · <a href="{{url}}">{{source: "issue #12"}}</a> · ← → to move between steps</p>
+  <button type="button" id="code-toggle" class="code-toggle" data-type="code"><span>Hide code</span></button>
+</header>
+
+<nav id="strip"></nav>
+
+<!-- CSS that every screen shares: the tokens and the app shell (header, sidebar). Delete it
+     when the page has one screen. -->
+<template id="mock-shared">
+  <style>
+    .screen { --{{token-name}}: {{value}}; background: {{token}}; color: {{token}}; font: {{size}}/{{line}} {{family}}; }
+  </style>
+</template>
+
+<!-- One <template> per distinct screen. A step shows it with data-screen="<id>" and picks a
+     variant with data-state. The script clones it into a shadow root inside
+     <div class="screen" data-state="...">, so write ordinary CSS here: it cannot leak out,
+     and the page's CSS cannot leak in. -->
+<template id="{{scr-name}}">
+  <style>
+    .screen { width: 1280px; min-height: 800px; }
+    /* A variant: an element that only shows in one state. */
+    .toast { display: none; }
+    .screen[data-state~="saved"] .toast { display: block; }
+  </style>
+  {{the whole screen: real header and navigation, real labels, real colours and spacing}}
+</template>
+
+<!-- Overview: the brief at a glance. Headings come from the kind (kinds.md). -->
+<section class="step overview" data-title="Overview">
+  <dl class="brief">
+    <dt>{{heading}}</dt><dd>{{one or two plain sentences}}</dd>
+    <dt>{{heading}}</dt><dd>{{one or two plain sentences}}</dd>
+  </dl>
+</section>
+
+<!-- One .step per thing that happens. data-mark="bad" on the step where it goes wrong, "ok" where it is right again. -->
+<section class="step" data-title="{{short step title}}">
+  <figure class="stage">
+    <div class="screen">
+      <!-- The route the step is on. Delete the url bar for a mobile screen or a diagram. -->
+      <div class="urlbar"><span>{{/route?id=…}}</span></div>
+      <!-- Desktop mock: data-vw="1280". Phone mock: data-vw="390", template .screen is 390 × 844. -->
+      <div class="frame mock" data-screen="{{scr-name}}" data-state="{{state names, or empty}}" data-vw="1280">
+        <!-- data-for is a CSS selector inside the mock. class: "click" = act on this, "look" = notice this,
+             "new" = this is new, none = this is wrong. -->
+        <i class="callout click" data-n="1" data-for="{{.save-button}}"></i>
+      </div>
+    </div>
+    <figcaption>{{what this frame shows, one sentence}}</figcaption>
+  </figure>
+  <aside>
+    <h2>{{heading}}</h2>
+    <ol><li>{{the action}} <i class="n click">1</i></li></ol>
+    <h2>{{heading}}</h2>
+    <p>{{one sentence}}</p>
+    <!-- Same keys on every step, in plain words. Changed since the previous step: <del>old</del> <ins>new</ins>.
+         <ins class="bad"> = the change is the problem, <ins class="ok"> = it is right again. -->
+    <h2>State</h2>
+    <dl class="state">
+      <dt>{{plain key}}</dt><dd>{{value}}</dd>
+      <dt>{{plain key}}</dt><dd><del>{{old}}</del> <ins>{{new}}</ins></dd>
+    </dl>
+    <!-- Code details: field names, requests, file paths. Shown by default; the "Hide code" button hides them.
+         One block per step, last in the panel. -->
+    <div class="detail">
+      <h2>{{heading}}</h2>
+      <pre>{{GET /v1/… → 200}}
+{{field_name}}   {{value}}</pre>
+    </div>
+  </aside>
+</section>
+
+<!-- Any other frame (lanes, rows, states, topology, code diff, timeline): copy its markup from
+     frames.html into the .screen of a step, in place of the mock frame. -->
+
+<section class="step" data-title="{{short step title}}" data-mark="bad">
+  <figure class="stage">
+    <div class="screen">
+      <div class="urlbar"><span>{{/route}}</span></div>
+      <div class="frame mock" data-screen="{{scr-name}}" data-state="{{state}}" data-vw="1280">
+        <i class="callout click" data-n="1" data-for="{{selector}}"></i>
+        <i class="callout" data-n="2" data-for="{{selector}}"></i>
+      </div>
+    </div>
+    <figcaption>{{what this frame shows, one sentence}}</figcaption>
+  </figure>
+  <aside>
+    <h2>{{heading}}</h2>
+    <p class="actual">{{what happens}} <i class="n">2</i></p>
+    <h2>{{heading}}</h2>
+    <p class="expected">{{what should happen}}</p>
+    <div class="detail">
+      <h2>{{heading}}</h2>
+      <pre>{{path/to/file.ts:42 and one line on why}}</pre>
+    </div>
+  </aside>
+</section>
+
+<!-- A page with no mocks says "Diagrams are drawn from {{source files}} at commit {{short sha}}, with invented data." -->
+<footer>
+  Screens are mocks rebuilt from {{source files}} at commit {{short sha}}, with invented data. They are not screenshots.
+  Generated {{YYYY-MM-DD}} from {{sources}}.
+</footer>
+
+<script src="../assets/explain.js"></script>
+</body>
+</html>

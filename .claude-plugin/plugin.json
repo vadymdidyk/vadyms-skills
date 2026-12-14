@@ -1,0 +1,9 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "vadyms-skills",
+  "version": "0.1.0",
+  "description": "Vadym's personal skills",
+  "author": {
+    "name": "vadymdidyk"
+  }
+}

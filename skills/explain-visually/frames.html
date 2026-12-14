@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>explain-visually frames</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/explain.css">
+</head>
+<body>
+<!-- A working demo of every frame kind. Copy the markup of the frame you need into a page;
+     the panel beside each frame says when to use it and how its attributes work.
+     All data here is invented. -->
+<header class="top">
+  <h1><span class="chip">reference</span>Frames</h1>
+  <p class="lede">Every frame kind the skill can draw, one per step, with the markup rules beside it.</p>
+  <p class="meta">explain-visually · ← → to move between frames</p>
+  <button type="button" id="code-toggle" class="code-toggle" data-type="code"><span>Hide code</span></button>
+</header>
+
+<nav id="strip"></nav>
+
+<section class="step overview" data-title="Overview">
+  <dl class="brief">
+    <dt>Pick by what the step shows</dt>
+    <dd>
+      <ul>
+        <li><b>Screen mock</b>: a screen of a web or mobile app.</li>
+        <li><b>Lanes</b>: a request passing through layers, or two actors racing.</li>
+        <li><b>Rows</b>: table data, with added, changed and removed rows.</li>
+        <li><b>States</b>: a lifecycle, with the current status lit.</li>
+        <li><b>Topology</b>: parts and how they connect.</li>
+        <li><b>Code diff</b>: a contract or schema change.</li>
+        <li><b>Timeline</b>: events over time while the screen stays the same.</li>
+      </ul>
+    </dd>
+    <dt>Shared rules</dt>
+    <dd>Write a drawing once in a <code>&lt;template&gt;</code> and reuse it on several steps. Each step changes only the frame's attributes, so the reader sees one picture with a different part lit, and the page animates the change.</dd>
+  </dl>
+</section>
+
+<!-- ───────── Screen mock ───────── -->
+<template id="scr-demo">
+  <style>
+    .screen { width: 390px; min-height: 520px; background: #282c34; color: #abb2bf; font: 14px/1.5 Helvetica, Arial, sans-serif; }
+    header { height: 52px; display: flex; align-items: center; padding: 0 16px; background: #21252b; font-weight: 700; }
+    main { padding: 16px; }
+    .card { padding: 12px; border-radius: 10px; background: #2c313a; margin-bottom: 12px; }
+    .card small { display: block; color: #828997; }
+    button { width: 100%; padding: 12px; border: 0; border-radius: 8px; background: #61afef; color: #282c34; font-size: 14px; }
+    .done { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #2c313a; color: #98c379; }
+    .screen[data-state~="completed"] .done { display: block; }
+  </style>
+  <header>Project</header>
+  <main>
+    <div class="card first">Task 1: Write brief<small>Due today</small></div>
+    <div class="card">Task 2: Review draft<small>Due Friday</small></div>
+    <button class="complete">Complete task 1</button>
+    <div class="done">Task 1 completed.</div>
+  </main>
+</template>
+
+<section class="step" data-title="Screen mock">
+  <figure class="stage">
+    <div class="screen">
+      <!-- Phone mock: data-vw="390" and no url bar. Desktop mock: data-vw="1280" under a .urlbar. -->
+      <div class="frame mock" data-screen="scr-demo" data-state="completed" data-vw="390">
+        <i class="callout click" data-n="1" data-for=".complete"></i>
+        <i class="callout look" data-n="2" data-for=".first"></i>
+        <i class="callout new" data-n="3" data-for=".done"></i>
+      </div>
+    </div>
+    <figcaption>A phone-size mock in its "completed" state, with one callout of each kind except "wrong".</figcaption>
+  </figure>
+  <aside>
+    <h2>Use when</h2>
+    <p>The step shows a screen of an app.</p>
+    <h2>How it works</h2>
+    <ul>
+      <li>The screen is a <code>&lt;template&gt;</code>; the frame names it with <code>data-screen</code>.</li>
+      <li><code>data-state</code> picks a variant. The template's CSS shows or hides parts by state.</li>
+      <li>The act-on callout. <i class="n click">1</i></li>
+      <li>The notice-this callout. <i class="n look">2</i></li>
+      <li>The this-is-new callout. <i class="n new">3</i></li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ───────── Lanes ───────── -->
+<!-- One .actor per column, one .msg per row, in time order.
+     .msg data-from / data-to: an arrow between two actors. Add class "reply" for an answer (dashed).
+     .msg.note data-at: a remark on one actor, no arrow. -->
+<template id="ln-demo">
+  <div class="actor" data-id="app" data-type="screen">Tasks app</div>
+  <div class="actor" data-id="api" data-type="service">API</div>
+  <div class="actor" data-id="db" data-type="db">Database</div>
+  <p class="msg" data-from="app" data-to="api">save "task 2 done"</p>
+  <p class="msg" data-from="api" data-to="db">store the new status</p>
+  <p class="msg" data-from="app" data-to="api">ask: is the project finished?</p>
+  <p class="msg" data-from="api" data-to="db">count done tasks</p>
+  <p class="msg reply" data-from="db" data-to="api">2 done</p>
+  <p class="msg note" data-at="api">compares 2 with 2, not 3</p>
+  <p class="msg reply" data-from="api" data-to="app">"finished"</p>
+</template>
+
+<section class="step" data-title="Lanes">
+  <figure class="stage">
+    <div class="screen">
+      <!-- data-now: the number of the message this step is about. Earlier messages stay, later ones fade.
+           data-bad: the numbers of the messages that are wrong. -->
+      <div class="frame lanes" data-use="ln-demo" data-now="6" data-bad="6 7">
+        <i class="callout" data-n="1" data-for=".msg.note"></i>
+      </div>
+    </div>
+    <figcaption>A request passing through three layers; the step is about message 6, where it goes wrong.</figcaption>
+  </figure>
+  <aside>
+    <h2>Use when</h2>
+    <p>A request passes through layers, or two actors act on the same thing at once.</p>
+    <h2>How it works</h2>
+    <ul>
+      <li>Actors are columns; messages are rows in time order.</li>
+      <li><code>data-now</code> on the frame is the message the step is about. Later messages fade.</li>
+      <li><code>data-bad</code> marks the wrong messages in red. <i class="n">1</i></li>
+      <li><code>data-ok</code> marks messages that are right again, in green.</li>
+      <li>A callout targets a message by its number: <code>data-for='[data-msg="4"]'</code>.</li>
+      <li>Reuse one template on several steps and move <code>data-now</code> forward.</li>
+      <li>Keep a message to six words, so it fits on one line.</li>
+    </ul>
+    <div class="detail">
+      <h2>Behind this step</h2>
+      <pre data-type="api">GET /v1/projects/42/tasks?current_task_id=102 → 200
+total_tasks   2
+done_tasks    2</pre>
+      <pre data-type="db">SELECT count(*) FROM tasks
+WHERE project_id = 42 AND status = 'DONE'</pre>
+      <pre data-type="file" data-label="service.go">internal/projects/service.go:70
+total leaves out the task on screen</pre>
+    </div>
+  </aside>
+</section>
+
+<!-- ───────── Rows ───────── -->
+<section class="step" data-title="Rows">
+  <figure class="stage">
+    <div class="screen">
+      <!-- One <table> per database table; the caption is the table name. Column names are the real ones. -->
+      <div class="frame rows">
+        <table>
+          <caption data-type="table">tasks</caption>
+          <thead><tr><th>id</th><th>project_id</th><th>user_id</th><th>status</th><th>updated_at</th></tr></thead>
+          <tbody>
+            <tr><td>501</td><td>42</td><td>7</td><td>DONE</td><td>2026-10-01 09:12</td></tr>
+            <tr class="look"><td>502</td><td>42</td><td>7</td><td><del>STARTED</del> <ins>DONE</ins></td><td>2026-10-01 09:20</td></tr>
+            <tr class="add"><td>503</td><td>42</td><td>7</td><td>STARTED</td><td>2026-10-01 09:21</td></tr>
+            <tr class="del"><td>498</td><td>42</td><td>7</td><td>STARTED</td><td>2026-09-28 18:40</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <figcaption>One table after a step: a changed cell, an added row and a removed row.</figcaption>
+  </figure>
+  <aside>
+    <h2>Use when</h2>
+    <p>The step changes data: a save, a migration, a batch job.</p>
+    <h2>How it works</h2>
+    <ul>
+      <li><code>tr.add</code> is a new row, <code>tr.del</code> a removed one.</li>
+      <li>A changed cell holds <code>&lt;del&gt;</code> and <code>&lt;ins&gt;</code>.</li>
+      <li><code>tr.look</code> marks the row the step is about.</li>
+      <li>Show three to six rows: the ones that matter and one or two neighbours.</li>
+      <li>It also serves any lookup that is not a database table, such as "this kind opens that screen": drop the table icon and name it in the caption.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ───────── States ───────── -->
+<!-- A diagram with class "states". data-to lists the next statuses; "id: label" names the trigger. -->
+<template id="st-demo">
+  <div class="node" data-id="draft" data-to="open: assign">DRAFT</div>
+  <div class="node" data-id="open" data-to="started: start work, closed: due date passes">OPEN</div>
+  <div class="node" data-id="started" data-to="done: finish">STARTED</div>
+  <div class="node" data-id="done">DONE</div>
+  <div class="node" data-id="closed" data-col="2" data-row="2">OVERDUE</div>
+</template>
+
+<section class="step" data-title="States">
+  <figure class="stage">
+    <div class="screen">
+      <!-- data-lit: the status now. Name two statuses to light the move between them. -->
+      <div class="frame diagram states" data-use="st-demo" data-lit="open started" style="--cols: 4"></div>
+    </div>
+    <figcaption>A task's lifecycle; this step is the move from OPEN to STARTED.</figcaption>
+  </figure>
+  <aside>
+    <h2>Use when</h2>
+    <p>The subject is a status that moves through fixed stages.</p>
+    <h2>How it works</h2>
+    <ul>
+      <li>Each node's <code>data-to</code> lists the statuses it can move to, with the trigger as a label.</li>
+      <li><code>data-lit</code> on the frame names the current status, or two statuses for a move.</li>
+      <li>Nodes fill the grid left to right; <code>data-col</code> and <code>data-row</code> place one elsewhere.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ───────── Topology ───────── -->
+<template id="tp-demo">
+  <div class="node" data-id="timer" data-type="clock" data-to="batch: weekdays 10:00">Schedule</div>
+  <div class="node" data-id="batch" data-type="job" data-to="db: reads who is due, push: sends">Reminder batch<small>runs once, then stops</small></div>
+  <div class="node" data-id="push" data-type="bell" data-to="phone">Push service</div>
+  <div class="node" data-id="phone" data-type="phone">Phone app</div>
+  <div class="node" data-id="db" data-type="db" data-col="2" data-row="2">Database</div>
+</template>
+
+<section class="step" data-title="Topology">
+  <figure class="stage">
+    <div class="screen">
+      <!-- data-lit: the nodes this step is about. data-bad: the nodes that are broken. -->
+      <div class="frame diagram" data-use="tp-demo" data-lit="timer batch db" data-bad="push" style="--cols: 4">
+        <i class="callout" data-n="1" data-for='[data-id="push"]'></i>
+      </div>
+    </div>
+    <figcaption>A scheduled job and the parts it talks to; three parts are lit and one is marked broken.</figcaption>
+  </figure>
+  <aside>
+    <h2>Use when</h2>
+    <p>The reader must see the parts of a system and how they connect.</p>
+    <h2>How it works</h2>
+    <ul>
+      <li>Nodes sit in a grid of <code>--cols</code> columns. The script draws every arrow from <code>data-to</code>.</li>
+      <li><code>data-type</code> gives a node its icon.</li>
+      <li><code>data-lit</code> names the parts a step is about; an arrow lights when both its ends do.</li>
+      <li><code>data-bad</code> marks a broken part. <i class="n">1</i></li>
+      <li><code>data-ok</code> marks a part that is right again.</li>
+      <li>Keep a diagram to eight nodes and an arrow label to three words. Put arrows between neighbours, so lines do not cross nodes.</li>
+      <li>A label holds no comma: the comma separates targets in <code>data-to</code>.</li>
+      <li>Placed and unplaced nodes mix: an unplaced node takes the next free cell.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ───────── Code diff ───────── -->
+<section class="step" data-title="Code diff">
+  <figure class="stage">
+    <div class="screen">
+      <div class="frame diff">
+        <pre class="diff" data-type="file" data-label="openapi.yaml">  Task:
+    type: object
+    required:
+      - task_id
+-     - project_id
+    properties:
+      project_id:
+-       type: integer
++       type: integer
++       nullable: true</pre>
+      </div>
+    </div>
+    <figcaption>A contract change: the project of a task becomes optional.</figcaption>
+  </figure>
+  <aside>
+    <h2>Use when</h2>
+    <p>The point is a change to a contract, a schema or a config.</p>
+    <h2>How it works</h2>
+    <ul>
+      <li>Lines starting with <code>+</code> are added, with <code>-</code> removed.</li>
+      <li>Keep two or three unchanged lines around the change, and nothing else.</li>
+      <li><code>data-label</code> names the file.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ───────── Timeline ───────── -->
+<section class="step" data-title="Timeline">
+  <figure class="stage">
+    <div class="screen">
+      <div class="frame timeline">
+        <ol class="tl">
+          <!-- .done = already happened, .now = this step. .range marks a window (left / width in %). -->
+          <li class="done" data-type="clock"><time>10/31 17:00</time>Invite sent<small>link valid for one hour</small></li>
+          <li class="done now"><time>10/31 18:00</time>Link expires<small>the page is still open</small></li>
+          <li><time>10/31 18:05</time>Accept<small>arrives late</small></li>
+          <span class="range" style="left: 0; width: 34%"></span>
+        </ol>
+      </div>
+    </div>
+    <figcaption>The invite link expires while the accept page stays open.</figcaption>
+  </figure>
+  <aside>
+    <h2>Use when</h2>
+    <p>Time or server state moves and the screen does not.</p>
+    <h2>How it works</h2>
+    <ul>
+      <li><code>.done</code> events have happened; <code>.now</code> is this step; <code>.bad</code> marks the event that goes wrong.</li>
+      <li><code>.range</code> marks a window, placed with <code>left</code> and <code>width</code> in percent.</li>
+    </ul>
+  </aside>
+</section>
+
+<!-- ───────── Icons ───────── -->
+<section class="step overview" data-title="Icons">
+  <dl class="brief">
+    <dt>One icon per meaning</dt>
+    <dd>Add <code>data-type</code> to a node, an actor, a chip, a timeline event or a <code>&lt;pre&gt;</code>. The icon always sits beside a text label.</dd>
+    <dt>The set</dt>
+    <dd>
+      <ul>
+        <li data-type="db">db: a database</li>
+        <li data-type="table">table: one table</li>
+        <li data-type="api">api: an endpoint or a request</li>
+        <li data-type="service">service: a backend service</li>
+        <li data-type="screen">screen: a web app or a browser</li>
+        <li data-type="phone">phone: a mobile app</li>
+        <li data-type="file">file: a code file</li>
+        <li data-type="job">job: a batch or scheduled job</li>
+        <li data-type="queue">queue: a queue or a stack of work</li>
+        <li data-type="clock">clock: a schedule or a time</li>
+        <li data-type="lock">lock: a lock or a permission check</li>
+        <li data-type="user">user: a person or an account</li>
+        <li data-type="cloud">cloud: hosted infrastructure</li>
+        <li data-type="key">key: a credential or a secret</li>
+        <li data-type="bell">bell: a notification</li>
+        <li data-type="shell">shell: a command</li>
+        <li data-type="config">config: a setting</li>
+        <li data-type="warning">warning: a risk</li>
+      </ul>
+    </dd>
+  </dl>
+</section>
+
+<footer>Reference page of the explain-visually skill. All data is invented.</footer>
+
+<script src="assets/explain.js"></script>
+</body>
+</html>

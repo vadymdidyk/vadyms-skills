@@ -1,0 +1,14 @@
+{
+  "name": "vadyms-skills",
+  "description": "Vadym's personal skills",
+  "owner": {
+    "name": "vadymdidyk"
+  },
+  "plugins": [
+    {
+      "name": "vadyms-skills",
+      "source": "./",
+      "description": "Vadym's personal skills"
+    }
+  ]
+}

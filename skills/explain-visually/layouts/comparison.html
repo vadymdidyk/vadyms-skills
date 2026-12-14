@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{short title}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/explain.css">
+</head>
+<body>
+<header class="top">
+  <!-- chip class: none = neutral, "bad" = open problem, "ok" = done or released -->
+  <h1><span class="chip">{{kind, or kind plus state: "change · merged"}}</span>{{title}}</h1>
+  <p class="lede">{{the whole point in one plain sentence}}</p>
+  <p class="meta">{{app}} · {{screen or area}} · <a href="{{url}}">{{source: "web PR #34"}}</a> · ← → to move between views</p>
+  <button type="button" id="code-toggle" class="code-toggle" data-type="code"><span>Hide code</span></button>
+</header>
+
+<!-- The script fills the strip: Overview, Side by side, one view per column, then any extra step. -->
+<nav id="strip"></nav>
+
+<!-- One <template> per distinct screen; the columns usually show the same screen in two states.
+     See layouts/walkthrough.html for how a screen template and mock-shared work. -->
+<template id="{{scr-name}}">
+  <style>
+    .screen { width: 1280px; min-height: 800px; background: {{token}}; color: {{token}}; font: {{size}}/{{line}} {{family}}; }
+    /* The part that differs between the columns, shown by state. */
+    .screen[data-state~="before"] .{{new-part}} { display: none; }
+  </style>
+  {{the whole screen: real header and navigation, real labels, real colours and spacing}}
+</template>
+
+<!-- Overview: the brief at a glance. Headings come from the kind (kinds.md). -->
+<section class="step overview" data-title="Overview">
+  <dl class="brief">
+    <dt>{{heading}}</dt><dd>{{one or two plain sentences}}</dd>
+    <dt>{{heading}}</dt><dd>{{one or two plain sentences}}</dd>
+  </dl>
+</section>
+
+<!-- The columns: two to four .step sections. data-title is the column's name. -->
+<main class="compare">
+  <section class="step" data-title="{{Before}}">
+    <figure class="stage">
+      <div class="screen">
+        <div class="urlbar"><span>{{/route}}</span></div>
+        <div class="frame mock" data-screen="{{scr-name}}" data-state="before" data-vw="1280">
+          <!-- The same number marks the same spot in every column. -->
+          <i class="callout look" data-n="1" data-for="{{selector}}"></i>
+        </div>
+      </div>
+      <figcaption>{{what this column shows, one sentence}}</figcaption>
+    </figure>
+    <aside>
+      <h2>{{heading}}</h2>
+      <ul>
+        <li>{{one point about this column}} <i class="n look">1</i></li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="step" data-title="{{After}}">
+    <figure class="stage">
+      <div class="screen">
+        <div class="urlbar"><span>{{/route}}</span></div>
+        <div class="frame mock" data-screen="{{scr-name}}" data-state="after" data-vw="1280">
+          <i class="callout new" data-n="1" data-for="{{selector}}"></i>
+        </div>
+      </div>
+      <figcaption>{{what this column shows, one sentence}}</figcaption>
+    </figure>
+    <aside>
+      <h2>{{heading}}</h2>
+      <ul>
+        <li>{{one point about this column}} <i class="n new">1</i></li>
+      </ul>
+    </aside>
+  </section>
+</main>
+
+<!-- The criteria table sits under the side-by-side view. One row per thing compared; one
+     column per .compare column, in the same order. The script marks every row whose cells
+     differ. For a decision, class "good" or "bad" on a cell tints it. -->
+<section class="criteria">
+  <h2>{{What differs}}</h2>
+  <table>
+    <thead><tr><th></th><th>{{Before}}</th><th>{{After}}</th></tr></thead>
+    <tbody>
+      <tr><th>{{thing compared}}</th><td>{{value}}</td><td>{{value}}</td></tr>
+      <tr><th>{{thing that stays the same}}</th><td>{{value}}</td><td>{{value}}</td></tr>
+    </tbody>
+  </table>
+  <!-- For a decision: what is settled and what is still open. Delete it otherwise. -->
+  <p class="verdict"><b>Decided:</b> {{…}} <b>Open:</b> {{…}}</p>
+</section>
+
+<!-- Extra steps (optional): anything that is not a column, each a view of its own after the
+     columns. Typical: a code diff of the contract, a rows frame, a lanes frame. Copy frames from frames.html. -->
+<section class="step" data-title="{{short title}}">
+  <figure class="stage">
+    <div class="screen">
+      <div class="frame diff">
+        <pre class="diff" data-type="file" data-label="{{file name}}">  {{unchanged line}}
+- {{removed line}}
++ {{added line}}</pre>
+      </div>
+    </div>
+    <figcaption>{{what this frame shows, one sentence}}</figcaption>
+  </figure>
+  <aside>
+    <h2>{{heading}}</h2>
+    <p>{{one or two plain sentences}}</p>
+    <div class="detail">
+      <h2>{{heading}}</h2>
+      <pre data-type="api">{{PUT /v1/… → 200}}</pre>
+    </div>
+  </aside>
+</section>
+
+<!-- A page with no mocks says "Diagrams are drawn from {{source files}} at commit {{short sha}}, with invented data." -->
+<footer>
+  Screens are mocks rebuilt from {{source files}} at commit {{short sha}}, with invented data. They are not screenshots.
+  Generated {{YYYY-MM-DD}} from {{sources}}.
+</footer>
+
+<script src="../assets/explain.js"></script>
+</body>
+</html>
