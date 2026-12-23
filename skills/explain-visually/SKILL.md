@@ -32,7 +32,14 @@ Read every source before drawing anything.
   diff), system (how something is built or works), feature (planned or in progress),
   decision (a choice between options), other. A PR that adds something new is a feature; a
   PR that alters something that exists is a change.
-- Gather what the kind's section lists.
+- Gather what the kind's section lists. When it spans two or more independent sources, send
+  one read-only subagent to each, in parallel: the issue with its PRs is one source, each
+  repo or app is another. Read a single source yourself.
+  - Give each subagent the subject, its source, the commit to read at, and the Gather lines
+    and brief fields it must answer, copied from `kinds.md`.
+  - Each returns its fields as short facts, with the `file:line` or comment link behind each
+    one, what it could not find, and its questions for the user.
+  - Open every cited line or comment before its fact goes into the brief.
 - Look in the output directory (step 4 says where) for a page on this subject. When one
   exists, or the argument names a page, `update.md` takes the place of steps 2 to 4. Their
   rules still hold for every step, frame and mock state the update adds.
@@ -117,6 +124,22 @@ should take it for the real screen at a glance.
 Before reading any source, look for the app's saved shell and check it as `shells.md` says.
 A current shell stands in for the shared layout, the root layout, the tokens and their
 library defaults in rule 1, and for the header and navigation in rule 2.
+
+Draw each distinct screen in its own subagent, in parallel. First prepare the part the
+screens share, so they match: the checked shell or, without one, the `mock-shared` template,
+the header and the navigation, built by the rules below.
+
+- Give each subagent the screen and what each of its variants (`data-state`) must show, the
+  app's repo and the commit to read at, the template's `id`, the invented records that
+  appear on more than one screen, and a file in a temporary directory to write to. Give it
+  the paths of the shared part, `frames.html` and this file, and tell it to follow the
+  numbered rules below.
+- Each writes one finished `<template>` to its file. It returns the source files it read,
+  the selectors callouts can target, every part taken from a library default or assumed,
+  every shared part it found missing, and its questions for the user.
+- Add a missing shared part to the shared CSS or markup yourself, so there is one copy.
+- Check each template against the page component it was drawn from: every variant is there,
+  and the labels match. Step 4 puts the templates into the page.
 
 1. Read first: the page component, its children, the shared layout around it (header,
    sidebar, tab bar), the root layout (the classes and `lang` on `<html>` and `<body>`, font
